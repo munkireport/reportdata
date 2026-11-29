@@ -11,6 +11,7 @@ return array(
         'client' => array('view' => 'client_widget'),
         'registered_clients' => array('view' => 'registered_clients_widget'),
         'uptime' => array('view' => 'uptime_widget'),
+        'clients_simple' => array('view' => 'clients_simple_widget'),
     ),
     'reports' => array(
         'clients' => array('view' => 'clients', 'i18n' => 'client.report'),

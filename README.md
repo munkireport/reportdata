@@ -35,3 +35,16 @@ AltLocation:
     - 211.88.13.
 Local: 127.0.0.1
 ```
+
+## Table Schema
+
+* serial_number - VARCHAR(255) - Machine serial number
+* timestamp - BIGINT - Last check-in timestamp
+* remote_ip - VARCHAR(255) - Client remote IP
+* console_user - VARCHAR(255) - Console user
+* long_username - VARCHAR(255) - Long / full username
+* uid - INTEGER - Console user UID
+* uptime - INTEGER - Uptime in seconds
+* reg_timestamp - BIGINT - Registration timestamp
+* machine_group - INTEGER - Machine group ID
+* archive_status - INTEGER - Archive status
