@@ -2,6 +2,7 @@ row1:
     registered_clients:
 row2:
     client:
+    clients_simple:
 row3:
     os:
     osbuild:

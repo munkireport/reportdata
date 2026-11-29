@@ -2,7 +2,7 @@
 
 $this->view('listings/default',
 [
-	"i18n_title" => 'client.report',
+	"i18n_title" => 'client.clients',
 	"js_link" => "module/reportdata/js/reportdata",
 	"table" => [
 		[
