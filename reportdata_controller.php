@@ -21,8 +21,6 @@ class Reportdata_controller extends Module_controller
         // Store module path
         $this->module_path = dirname(__FILE__) .'/';
 
-        header('Access-Control-Allow-Origin: *');
-        
         // Add local config
         $this->config = require(__DIR__ . '/config.php');
     }
@@ -44,14 +42,21 @@ class Reportdata_controller extends Module_controller
     /**
      * Get machine groups
      *
+     * Global admins get fleet-wide counts (Business Units admin).
+     * Other roles are scoped to their session machine groups.
+     *
      * @author
      **/
     public function get_groups()
     {
-        $result = Reportdata_model::selectRaw('machine_group, COUNT(*) AS cnt')
-            ->groupBy('machine_group')
-            ->get()
-            ->toArray();
+        $query = Reportdata_model::selectRaw('machine_group, COUNT(*) AS cnt')
+            ->groupBy('machine_group');
+
+        if (! $this->authorized('global')) {
+            $query->filter('groupOnly');
+        }
+
+        $result = $query->get()->toArray();
         $obj = new View();
         $obj->view('json', array('msg' => $result));
     }
@@ -106,9 +111,10 @@ class Reportdata_controller extends Module_controller
      **/
     public function getUptimeStats()
     {
-        $reportdata = Reportdata_model::selectRaw('SUM(CASE WHEN uptime <= 86400 THEN 1 END) AS oneday,
+        $reportdata = Reportdata_model::selectRaw('SUM(CASE WHEN uptime < 86400 THEN 1 END) AS oneday,
                 SUM(CASE WHEN uptime BETWEEN 86400 AND 604800 THEN 1 END) AS oneweek,
-                SUM(CASE WHEN uptime >= 604800 THEN 1 END) AS oneweekplus')
+                SUM(CASE WHEN uptime BETWEEN 604801 AND 1296000 THEN 1 END) AS twoweeks,
+                SUM(CASE WHEN uptime > 1296000 THEN 1 END) AS twoweeksplus')
             ->where('uptime', '>', 0)
             ->filter()
             ->first();
@@ -256,5 +262,37 @@ class Reportdata_controller extends Module_controller
 
         $obj = new View();
         $obj->view('json', array('msg' => $out));
+    }
+
+    /**
+     * Get clients data for simple widget
+     * 
+     * Returns client name and checkin time for the most recent clients
+     *
+     * @return void
+     **/
+    public function get_clients_simple()
+    {
+        // Get optional limit parameter from query string, default to 10
+        $limit = isset($_GET['limit']) ? intval($_GET['limit']) : 10;
+        
+        // Ensure limit is between 1 and 100
+        $limit = max(1, min(100, $limit));
+        
+        // Get clients data joined with machine table for computer name
+        $clients = Reportdata_model::select(
+                'reportdata.serial_number', 
+                'reportdata.timestamp', 
+                'machine.computer_name'
+            )
+            ->join('machine', 'reportdata.serial_number', '=', 'machine.serial_number')
+            ->filter()
+            ->orderBy('reportdata.timestamp', 'DESC')
+            ->limit($limit)
+            ->get()
+            ->toArray();
+
+        $obj = new View();
+        $obj->view('json', ['msg' => ['clients' => $clients]]);
     }
 } // END class Reportdata_controller
