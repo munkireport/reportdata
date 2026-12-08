@@ -30,6 +30,9 @@ class Reportdata_processor extends Processor
         // Remove serial_number from mylist, use the cleaned serial that was provided in the constructor.
         $mylist['serial_number'] = $this->serial_number;
 
+        // machine_group is set by the server from the client passphrase, never from client data
+        unset($mylist['machine_group']);
+
         // If console_user is empty, retain previous entry
         if (! $mylist['console_user']) {
             unset($mylist['console_user']);
