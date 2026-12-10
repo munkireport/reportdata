@@ -14,11 +14,7 @@ class Reportdata_controller extends Module_controller
     
     public function __construct()
     {
-        if (! $this->authorized()) {
-            die('Authenticate first.'); // Todo: return json?
-        }
-
-        // Store module path
+// Store module path
         $this->module_path = dirname(__FILE__) .'/';
 
         // Add local config
@@ -52,11 +48,7 @@ class Reportdata_controller extends Module_controller
         $query = Reportdata_model::selectRaw('machine_group, COUNT(*) AS cnt')
             ->groupBy('machine_group');
 
-        if (! $this->authorized('global')) {
-            $query->filter('groupOnly');
-        }
-
-        $result = $query->get()->toArray();
+$result = $query->get()->toArray();
         $obj = new View();
         $obj->view('json', array('msg' => $result));
     }
